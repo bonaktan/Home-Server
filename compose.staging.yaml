@@ -38,13 +38,13 @@ services:
     networks:
       infra_services:
         aliases:
-          - homeservernode.bonnybonnybonaktan.xyz
+          - homeservernode.bonnybonnybon.xyz
     ports:
       - 127.0.0.1:8080:8443
       - 127.0.0.1:2022:2022
     volumes:
       - ./infra/vault/private/wings:/etc/pterodactyl:rw
-      - ./infra/certs:/etc/letsencrypt/live/bonnybonnybonaktan.xyz:ro
+      - ./infra/certs:/etc/letsencrypt/live/bonnybonnybon.xyz:ro
   grafana:
     ports:
       - 127.0.0.1:3000:3000

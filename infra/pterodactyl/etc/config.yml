@@ -7,10 +7,11 @@ api:
   host: 0.0.0.0
   port: 8443
   ssl:
-    enabled: true
-    cert: /etc/letsencrypt/live/bonnybonnybonaktan.xyz/fullchain.pem
-    key: /etc/letsencrypt/live/bonnybonnybonaktan.xyz/privkey.pem
+    enabled: false
+    cert: /etc/letsencrypt/live/bonnybonnybon.xyz/fullchain.pem
+    key: /etc/letsencrypt/live/bonnybonnybon.xyz/privkey.pem
   disable_remote_download: false
+  remote_download_allowlist: []
   upload_limit: 100
   trusted_proxies: []
 system:
@@ -45,6 +46,8 @@ system:
     bind_address: 0.0.0.0
     bind_port: 2022
     read_only: false
+    max_connections_per_user: 0
+    max_authenticating_connections_per_ip: 0
   crash_detection:
     enabled: true
     detect_clean_exit_as_crash: true
@@ -111,6 +114,6 @@ remote_query:
   boot_servers_per_page: 50
 allowed_mounts: []
 allowed_origins:
-- https://hosting.bonnybonnybonaktan.xyz
+- https://hosting.bonnybonnybon.xyz
 allow_cors_private_network: false
 ignore_panel_config_updates: false

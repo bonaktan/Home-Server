@@ -86,7 +86,7 @@ docker compose up -d postgresql mariadb vault
 docker compose run --rm postgresql_bootstrap_migration
 docker compose run --rm mariadb_bootstrap_migration
 
-export VAULT_ADDR=https://vault.internal.bonnybonnybonaktan.xyz
+export VAULT_ADDR=https://vault.internal.bonnybonnybon.xyz
 python3 infra/vault/database/configure.py
 python3 infra/vault/database/migrate.py postgresql
 python3 infra/vault/database/migrate.py mariadb
@@ -102,7 +102,7 @@ vault_stage() {
   docker compose exec \
     -e VAULT_ADDR=https://127.0.0.1:8200 \
     -e VAULT_CACERT=/vault/tls/fullchain.pem \
-    -e VAULT_TLS_SERVER_NAME=vault.internal.bonnybonnybonaktan.xyz \
+    -e VAULT_TLS_SERVER_NAME=vault.internal.bonnybonnybon.xyz \
     vault vault "$@"
 }
 # Fresh Vault only: vault_stage operator init
@@ -114,8 +114,8 @@ python3 infra/vault/database/tests/staging.py bootstrap
 Staging Wings uses `infra/vault/private/wings/config.yml`, exported from a node
 created in the **staging** panel. Set its remote URL to `http://pterodactyl`, API
 port to `8443`, and certificate/key paths to
-`/etc/letsencrypt/live/bonnybonnybonaktan.xyz/{fullchain,privkey}.pem`.
-The staging node hostname `homeservernode.bonnybonnybonaktan.xyz` resolves to
+`/etc/letsencrypt/live/bonnybonnybon.xyz/{fullchain,privkey}.pem`.
+The staging node hostname `homeservernode.bonnybonnybon.xyz` resolves to
 Wings internally; the panel trusts the staging certificate through the standard
 system CA store. The existing node configuration under `infra/pterodactyl/etc`
 is not used for staging Wings. Keep the generated node token private.

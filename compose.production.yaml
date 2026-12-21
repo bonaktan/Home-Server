@@ -1,10 +1,10 @@
 services:
   nginx:
     volumes:
-      - /etc/letsencrypt/live/${ROOT_DOMAIN}:/etc/letsencrypt/live/bonnybonnybonaktan.xyz:ro
-      - /etc/letsencrypt/archive/${ROOT_DOMAIN}:/etc/letsencrypt/archive/bonnybonnybonaktan.xyz:ro
-      - /etc/letsencrypt/live/internal.${ROOT_DOMAIN}:/etc/letsencrypt/live/internal.bonnybonnybonaktan.xyz:ro
-      - /etc/letsencrypt/archive/internal.${ROOT_DOMAIN}:/etc/letsencrypt/archive/internal.bonnybonnybonaktan.xyz:ro
+      - /etc/letsencrypt/live/${ROOT_DOMAIN}:/etc/letsencrypt/live/bonnybonnybon.xyz:ro
+      - /etc/letsencrypt/archive/${ROOT_DOMAIN}:/etc/letsencrypt/archive/bonnybonnybon.xyz:ro
+      - /etc/letsencrypt/live/internal.${ROOT_DOMAIN}:/etc/letsencrypt/live/internal.bonnybonnybon.xyz:ro
+      - /etc/letsencrypt/archive/internal.${ROOT_DOMAIN}:/etc/letsencrypt/archive/internal.bonnybonnybon.xyz:ro
   vault:
     volumes:
       - /etc/letsencrypt/live/internal.${ROOT_DOMAIN}:/vault/tls-source:ro
@@ -23,5 +23,5 @@ services:
       - /etc/letsencrypt/live/internal.${ROOT_DOMAIN}/fullchain.pem:/etc/vault-agent/vault-ca.pem:ro
   pterodactyl-wings:
     volumes:
-      - /etc/letsencrypt/live/${ROOT_DOMAIN}:/etc/letsencrypt/live/bonnybonnybonaktan.xyz:ro
-      - /etc/letsencrypt/archive/${ROOT_DOMAIN}:/etc/letsencrypt/archive/bonnybonnybonaktan.xyz:ro
+      - /etc/letsencrypt/live/${ROOT_DOMAIN}:/etc/letsencrypt/live/bonnybonnybon.xyz:ro
+      - /etc/letsencrypt/archive/${ROOT_DOMAIN}:/etc/letsencrypt/archive/bonnybonnybon.xyz:ro

@@ -25,7 +25,7 @@ class StagingVault:
     def request(self, path, data=None, missing_ok=False, token=None, denied=False):
         args = ["exec", "-T", "-e", "VAULT_ADDR=https://127.0.0.1:8200",
                 "-e", "VAULT_CACERT=/vault/tls/fullchain.pem",
-                "-e", "VAULT_TLS_SERVER_NAME=vault.internal.bonnybonnybonaktan.xyz"]
+                "-e", "VAULT_TLS_SERVER_NAME=vault.internal.bonnybonnybon.xyz"]
         if token:
             args += ["-e", "VAULT_TOKEN"]
         args += ["vault", "vault"]

@@ -22,7 +22,7 @@ file redirection or environment-variable expansion.
 - Vault is initialized and unsealed.
 - The production database TLS files exist under `infra/vault/private/database-tls`.
 - Vault mounts the public database CA at `/vault/database-ca.pem`.
-- Open `https://vault.internal.bonnybonnybonaktan.xyz/ui/` from your allowed LAN
+- Open `https://vault.internal.bonnybonnybon.xyz/ui/` from your allowed LAN
   and log in with an administrator token. The initial root token can perform setup.
 
 These instructions assume the two database connections have not already been

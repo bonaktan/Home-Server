@@ -156,7 +156,7 @@ def main():
                 vault.request(f"database/roles/{role}", settings)
                 agent_config = (REPO / f"infra/vault/agent/{role}.hcl").read_text()
                 agent_config = agent_config.split("exec {")[0]
-                agent_config = agent_config.replace("https://vault.internal.bonnybonnybonaktan.xyz:8200", "http://vault:8200")
+                agent_config = agent_config.replace("https://vault.internal.bonnybonnybon.xyz:8200", "http://vault:8200")
                 agent_config = agent_config.replace('  ca_cert = "/etc/vault-agent/vault-ca.pem"\n', "")
                 command = ["/bin/sh", "-ec", f'echo "${variable}" >> /tmp/observed; exec sleep 300']
                 agent_config += "exec {\n command = " + json.dumps(command) + '\n restart_on_secret_changes = "always"\n}\n'

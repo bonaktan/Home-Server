@@ -1,5 +1,5 @@
 ui = true
-api_addr = "https://vault.internal.bonnybonnybonaktan.xyz"
+api_addr = "https://vault.internal.bonnybonnybon.xyz"
 
 storage "file" {
   path = "/vault/file"

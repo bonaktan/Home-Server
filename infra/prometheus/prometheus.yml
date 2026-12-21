@@ -25,9 +25,9 @@ scrape_configs:
       format: [prometheus]
     tls_config:
       ca_file: /etc/prometheus/certs/vault-ca.pem
-      server_name: vault.internal.bonnybonnybonaktan.xyz
+      server_name: vault.internal.bonnybonnybon.xyz
     static_configs:
-      - targets: ['vault.internal.bonnybonnybonaktan.xyz:8200']
+      - targets: ['vault.internal.bonnybonnybon.xyz:8200']
 
   - job_name: 'postgresql'
     static_configs:

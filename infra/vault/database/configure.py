@@ -59,7 +59,7 @@ def database_roles(mariadb_database="mariadb"):
 
 class Vault:
     def __init__(self, token=None):
-        self.address = os.environ.get("VAULT_ADDR", "https://vault.internal.bonnybonnybonaktan.xyz").rstrip("/")
+        self.address = os.environ.get("VAULT_ADDR", "https://vault.internal.bonnybonnybon.xyz").rstrip("/")
         if not self.address.startswith("https://"):
             raise ValueError("VAULT_ADDR must use HTTPS")
         self.context = ssl.create_default_context(cafile=os.environ.get("VAULT_CACERT"))

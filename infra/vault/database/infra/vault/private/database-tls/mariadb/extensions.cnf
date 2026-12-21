@@ -1,0 +1,4 @@
+subjectAltName=DNS:mariadb
+extendedKeyUsage=serverAuth
+keyUsage=critical,digitalSignature,keyEncipherment
+basicConstraints=critical,CA:FALSE

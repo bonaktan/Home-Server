@@ -6,7 +6,7 @@ distinguished_name = dn
 x509_extensions = v3_req
 
 [dn]
-CN = bonnybonnybonaktan.xyz
+CN = bonnybonnybon.xyz
 
 [v3_req]
 keyUsage = critical, digitalSignature, keyEncipherment
@@ -14,8 +14,8 @@ extendedKeyUsage = serverAuth
 subjectAltName = @alt_names
 
 [alt_names]
-DNS.1 = bonnybonnybonaktan.xyz
-DNS.2 = *.bonnybonnybonaktan.xyz
-DNS.3 = internal.bonnybonnybonaktan.xyz
-DNS.4 = *.internal.bonnybonnybonaktan.xyz
+DNS.1 = bonnybonnybon.xyz
+DNS.2 = *.bonnybonnybon.xyz
+DNS.3 = internal.bonnybonnybon.xyz
+DNS.4 = *.internal.bonnybonnybon.xyz
 IP.1 = 192.168.1.2

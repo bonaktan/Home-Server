@@ -69,16 +69,16 @@ services:
       vault: {}
       vault_observability:
         aliases:
-          - vault.internal.bonnybonnybonaktan.xyz
+          - vault.internal.bonnybonnybon.xyz
       vault_proxy:
         aliases:
-          - vault.internal.bonnybonnybonaktan.xyz
+          - vault.internal.bonnybonnybon.xyz
       vault_clients:
         aliases:
-          - vault.internal.bonnybonnybonaktan.xyz
+          - vault.internal.bonnybonnybon.xyz
       vault_database: {}
     healthcheck:
-      test: ["CMD-SHELL", "VAULT_ADDR=https://127.0.0.1:8200 VAULT_CACERT=/vault/tls/fullchain.pem VAULT_TLS_SERVER_NAME=vault.internal.bonnybonnybonaktan.xyz vault status"]
+      test: ["CMD-SHELL", "VAULT_ADDR=https://127.0.0.1:8200 VAULT_CACERT=/vault/tls/fullchain.pem VAULT_TLS_SERVER_NAME=vault.internal.bonnybonnybon.xyz vault status"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -90,7 +90,7 @@ services:
         labels: service=infra-vault
     deploy:
       resources:
-        limits: { cpus: "0.5", memory: 512M }
+        limits: { cpus: "0.5", memory: 768M }
         reservations: { cpus: "0.1", memory: 128M }
     restart: always
 
@@ -126,16 +126,17 @@ services:
     volumes:
       - ./infra/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./infra/nginx/conf.d:/etc/nginx/conf.d:ro
-      - ./infra/certs:/etc/letsencrypt/live/bonnybonnybonaktan.xyz:ro
-      - ./infra/certs:/etc/letsencrypt/archive/bonnybonnybonaktan.xyz:ro
-      - ./infra/certs:/etc/letsencrypt/live/internal.bonnybonnybonaktan.xyz:ro
-      - ./infra/certs:/etc/letsencrypt/archive/internal.bonnybonnybonaktan.xyz:ro
+      - ./infra/certs:/etc/letsencrypt/live/bonnybonnybon.xyz:ro
+      - ./infra/certs:/etc/letsencrypt/archive/bonnybonnybon.xyz:ro
+      - ./infra/certs:/etc/letsencrypt/live/internal.bonnybonnybon.xyz:ro
+      - ./infra/certs:/etc/letsencrypt/archive/internal.bonnybonnybon.xyz:ro
       - static-website-data:/var/www:ro
     networks:
-      - shared_infra_net
-      - pterodactyl
-      - vault_proxy
-      - nginx_observability
+      shared_infra_net:
+        gw_priority: 1
+      pterodactyl: {}
+      vault_proxy: {}
+      nginx_observability: {}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     logging:
@@ -520,10 +521,10 @@ services:
       - ./infra/vault/private/database-tls/ca.pem:/etc/vault-agent/database-ca.pem:ro
       - ./infra/vault/private/approle/pterodactyl:/run/vault-auth:ro
     environment:
-      APP_URL: "http://hosting.bonnybonnybonaktan.xyz"
+      APP_URL: "http://hosting.bonnybonnybon.xyz"
       APP_TIMEZONE: "Asia/Manila"
-      APP_SERVICE_AUTHOR: "noreply@hosting.bonnybonnybonaktan.xyz"
-      MAIL_FROM: "noreply@hosting.bonnybonnybonaktan.xyz"
+      APP_SERVICE_AUTHOR: "noreply@hosting.bonnybonnybon.xyz"
+      MAIL_FROM: "noreply@hosting.bonnybonnybon.xyz"
       MAIL_DRIVER: "log"
       APP_ENV: "production"
       APP_ENVIRONMENT_ONLY: 'true'
@@ -642,8 +643,8 @@ services:
     expose:
       - "80"
     environment:
-      REGISTRY_TITLE: "bonnybonnybonaktan.xyz Registry"
-      REGISTRY_URL: https://registry.bonnybonnybonaktan.xyz
+      REGISTRY_TITLE: "bonnybonnybon.xyz Registry"
+      REGISTRY_URL: https://registry.bonnybonnybon.xyz
       SINGLE_REGISTRY: "true"
       DELETE_IMAGES: "true"
       NGINX_PROXY_PASS_URL: http://registry:5000
@@ -827,9 +828,9 @@ services:
     environment:
       - GF_SECURITY_ADMIN_PASSWORD=admin
       - GF_SERVER_PROTOCOL=http
-      - GF_SERVER_DOMAIN=grafana.bonnybonnybonaktan.xyz
-      - GF_SERVER_ROOT_URL=https://grafana.bonnybonnybonaktan.xyz/
-      - GF_SECURITY_CSRF_TRUSTED_ORIGINS=grafana.bonnybonnybonaktan.xyz
+      - GF_SERVER_DOMAIN=grafana.bonnybonnybon.xyz
+      - GF_SERVER_ROOT_URL=https://grafana.bonnybonnybon.xyz/
+      - GF_SECURITY_CSRF_TRUSTED_ORIGINS=grafana.bonnybonnybon.xyz
       - GF_ANALYTICS_REPORTING_ENABLED=false
       - GF_ANALYTICS_CHECK_FOR_UPDATES=false
       - GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES=false

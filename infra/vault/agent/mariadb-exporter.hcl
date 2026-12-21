@@ -1,6 +1,6 @@
 exit_after_auth = false
 vault {
-  address = "https://vault.internal.bonnybonnybonaktan.xyz:8200"
+  address = "https://vault.internal.bonnybonnybon.xyz:8200"
   ca_cert = "/etc/vault-agent/vault-ca.pem"
 }
 auto_auth {

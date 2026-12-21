@@ -1,6 +1,6 @@
 # Infrastructure Documentation
 
-> **Domain:** `bonnybonnybonaktan.xyz`  
+> **Domain:** `bonnybonnybon.xyz`  
 > **Stack:** Docker Compose · Nginx · Cloudflare Tunnel · PostgreSQL · Pi-hole · HashiCorp Vault
 
 ---
@@ -39,9 +39,9 @@ Cloudflare (CDN / DDoS protection)
    │  Cloudflare Tunnel (cloudflared)
    ▼
 Nginx (reverse proxy, TLS termination)
-   ├── registry.bonnybonnybonaktan.xyz      → Docker Registry + UI
-   ├── pgadmin.internal.bonnybonnybonaktan.xyz → CloudBeaver
-   └── pihole.internal.bonnybonnybonaktan.xyz  → Pi-hole Web UI
+   ├── registry.bonnybonnybon.xyz      → Docker Registry + UI
+   ├── pgadmin.internal.bonnybonnybon.xyz → CloudBeaver
+   └── pihole.internal.bonnybonnybon.xyz  → Pi-hole Web UI
 
 PostgreSQL (shared DB, isolated network)
    └── Flyway (explicit schema migrations using Vault leases)
@@ -128,7 +128,7 @@ Health check runs `pg_isready` every 10 seconds; dependent services wait for a h
 | Image | `dbeaver/cloudbeaver:26.2.2` |
 | Container | `infra-cloudbeaver` |
 | Networks | `shared_infra_net`, `shared_infra_database` |
-| URL | `https://pgadmin.internal.bonnybonnybonaktan.xyz` |
+| URL | `https://pgadmin.internal.bonnybonnybon.xyz` |
 
 Web-based PostgreSQL and MariaDB administration UI. Complete the administrator setup on first access. Both connection definitions use certificate and hostname verification with the database CA. Enter authorized database credentials in CloudBeaver; no database passwords are shipped in the definitions. PostgreSQL starts with the `postgres` database selected. The shared connection definitions are mounted from `infra/cloudbeaver/data-sources.json` and changes in CloudBeaver update that file. The container user must have write permission on it. Other workspace data persists in `cloudbeaver-data`.
 
@@ -162,7 +162,7 @@ by the `migrations` profile. Fresh V1/V2 provisioning requires the separate
 | Container | `infra-pihole` |
 | Network | `host` (host networking) |
 | Timezone | `Asia/Manila` |
-| URL | `https://pihole.internal.bonnybonnybonaktan.xyz` |
+| URL | `https://pihole.internal.bonnybonnybon.xyz` |
 
 LAN-level DNS resolver and ad blocker. Uses host networking to bind directly to the host's port 53 (TCP/UDP). The web UI is proxied through nginx at port 8080 on `host.docker.internal`.
 
@@ -178,7 +178,7 @@ Requires `NET_ADMIN`, `SYS_TIME`, and `SYS_NICE` capabilities. DNS listening mod
 | Container | `infra-registry` |
 | Networks | `shared_infra_net`, `infra_services` |
 | Internal Port | `5000` |
-| URL | `https://registry.bonnybonnybonaktan.xyz/v2/` |
+| URL | `https://registry.bonnybonnybon.xyz/v2/` |
 
 Private Docker image registry with:
 - **htpasswd authentication** (`./infra/registry/auth/htpasswd`)
@@ -201,7 +201,7 @@ The nginx vhost splits traffic:
 | Image | `joxit/docker-registry-ui:latest` |
 | Container | `infra-registry_ui` |
 | Networks | `shared_infra_net`, `infra_services` |
-| URL | `https://registry.bonnybonnybonaktan.xyz` |
+| URL | `https://registry.bonnybonnybon.xyz` |
 
 Web UI for browsing and managing images in the private registry. Communicates with the registry backend via the `infra_services` internal network. Image deletion is enabled.
 
@@ -211,9 +211,9 @@ Web UI for browsing and managing images in the private registry. Communicates wi
 
 | Hostname | Visibility | Backend |
 |---|---|---|
-| `registry.bonnybonnybonaktan.xyz` | Public | registry-ui / registry API |
-| `pgadmin.internal.bonnybonnybonaktan.xyz` | Internal | CloudBeaver container |
-| `pihole.internal.bonnybonnybonaktan.xyz` | Internal | Pi-hole web UI (host:8080) |
+| `registry.bonnybonnybon.xyz` | Public | registry-ui / registry API |
+| `pgadmin.internal.bonnybonnybon.xyz` | Internal | CloudBeaver container |
+| `pihole.internal.bonnybonnybon.xyz` | Internal | Pi-hole web UI (host:8080) |
 
 The `*.internal.*` subdomain is intended for LAN-only access. TLS certificates are issued separately for the internal subdomain.
 
@@ -230,8 +230,8 @@ The `*.internal.*` subdomain is intended for LAN-only access. TLS certificates a
 | Ciphers | ECDHE-ECDSA/RSA with AES-128/256-GCM |
 
 Two certificate sets are mounted into nginx:
-- `bonnybonnybonaktan.xyz` — used for public-facing services (registry)
-- `internal.bonnybonnybonaktan.xyz` — used for internal services (CloudBeaver, pihole)
+- `bonnybonnybon.xyz` — used for public-facing services (registry)
+- `internal.bonnybonnybon.xyz` — used for internal services (CloudBeaver, pihole)
 
 Certificates are stored in `./infra/certs/` and mounted read-only.
 
@@ -333,7 +333,7 @@ remain in the ignored `infra/vault/private` directory.
 
 ## HashiCorp Vault
 
-Vault is part of the main infrastructure Compose project but is deliberately isolated from its other services. It has its own bridge network and `vault-data` volume. Its UI/API is available only to `192.168.1.0/24` through `https://vault.internal.bonnybonnybonaktan.xyz`; Nginx and Prometheus both verify Vault's TLS certificate. Its telemetry endpoint is reachable only by Prometheus over the dedicated `vault_observability` network.
+Vault is part of the main infrastructure Compose project but is deliberately isolated from its other services. It has its own bridge network and `vault-data` volume. Its UI/API is available only to `192.168.1.0/24` through `https://vault.internal.bonnybonnybon.xyz`; Nginx and Prometheus both verify Vault's TLS certificate. Its telemetry endpoint is reachable only by Prometheus over the dedicated `vault_observability` network.
 
 Start it independently:
 

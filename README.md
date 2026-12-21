@@ -20,7 +20,7 @@ Database credential migration and per-service Vault ACL policies:
 
 ## Version 0.1.0
 ### Client Services
-- \+ Registry-UI        (registry.bonnybonnybonaktan.xyz)
+- \+ Registry-UI        (registry.bonnybonnybon.xyz)
 
 ### Infrastructure Services
 - \+ nginx              (Client Networking)

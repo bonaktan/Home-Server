@@ -159,7 +159,7 @@ Vault HTTPS address, including its port if necessary:
 
 ```sh
 export COMPOSE_FILE=compose.yaml:compose.production.yaml
-export VAULT_ADDR=https://vault.internal.bonnybonnybonaktan.xyz
+export VAULT_ADDR=https://vault.internal.bonnybonnybon.xyz
 # For a private Vault CA, also set VAULT_CACERT to its CA file on this host.
 docker compose up -d postgresql mariadb vault
 python3 infra/vault/database/migrate.py postgresql
