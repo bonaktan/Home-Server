@@ -55,17 +55,31 @@ All inbound traffic is routed through Cloudflare before reaching the server. The
 
 ## Network Topology
 
-The primary infrastructure project defines three isolated Docker bridge networks:
+The infrastructure Compose project allocates compact bridges within `172.16.240.0/24`. Every Nginx upstream and database client has a dedicated internal `/31` bridge using isolated gateway mode. Both endpoint addresses are available to containers. The production databases have only internal links and no default route to the internet.
 
 | Network | Purpose | Connected Services |
 |---|---|---|
-| `shared_infra_net` | Public-facing traffic plane | nginx, cloudflared, cloudbeaver, registry, registry-ui |
-| `infra_services` | Internal registry communication | registry, registry-ui |
-| `shared_infra_database` | Isolated database plane | databases, cloudbeaver, flyway |
+| `nginx_ingress` | Published HTTP/HTTPS ports | nginx |
+| `tunnel_proxy` | Cloudflare tunnel origin | cloudflared, nginx |
+| `pterodactyl_services` | Panel, Wings and cache | pterodactyl, pterodactyl-wings, panel-cache |
+| `registry_services` | Registry group | registry, registry-ui |
+| `observability` | Monitoring group | Prometheus, Grafana, Loki, Promtail, cAdvisor, nginx exporter |
+| `database_observability` | Database metrics | PostgreSQL exporter, MariaDB exporter, Prometheus |
 
-Pi-hole runs in **host network mode** so it can bind to the host's port 53 (DNS) and act as a LAN resolver.
+Vault has dedicated links to each database, each infrastructure Agent, Nginx and Prometheus. External Vault clients currently use `vault_clients`. Pi-hole runs in host network mode for LAN DNS, and Nginx reaches its UI through the host. Staging uses a dedicated `nginx_pihole` link instead. The Wings-managed game network remains independent of Nginx.
 
-Vault runs on its own `vault` bridge network. A second, dedicated `vault_observability` network connects only Vault and Prometheus so Prometheus can scrape Vault telemetry. The shared [dynamic database credential configuration](infra/vault/database/README.md) in `compose.yaml` adds separate `vault_database` and `vault_clients` networks for database management and authenticated Agent access. PostgreSQL and MariaDB use exporters which join the database network and a dedicated `database_observability` network shared only with Prometheus.
+The old shared proxy and database networks must be retired after external projects have moved to the dedicated links below. For the production Compose project name `home-server`, reference each network as an external network using its full name.
+
+| External workload | External network |
+|---|---|
+| Modmail HTTP upstream | `home-server_nginx_modmail` |
+| Pearl backend | `home-server_nginx_pearl` |
+| ITskolar Nginx | `home-server_nginx_itskolar` |
+| Staffpanelicious game container | `home-server_nginx_staffpanelicious` |
+| ITskolar Discord bot | `home-server_postgresql_itskolar_bot` |
+| ITskolar Modmail database client | `home-server_postgresql_itskolar_modmail` |
+
+For example, declare `home-server_nginx_pearl` in the Pearl Compose project with `external: true` and attach only its backend. Preserve its DNS alias `pearl-backend` so the existing Nginx upstream resolves. Apply the equivalent attachment to each external workload, including the required upstream alias. Staffpanelicious must obtain its dedicated attachment whenever Wings recreates its container. A workload that needs a new database connection gets a separate `/31` bridge with that database as its other endpoint.
 
 ---
 
@@ -77,7 +91,7 @@ Vault runs on its own `vault` bridge network. A second, dedicated `vault_observa
 |---|---|
 | Image | `cloudflare/cloudflared:latest` |
 | Container | `infra-cloudflared` |
-| Network | `shared_infra_net` |
+| Networks | `cloudflared_egress`, `tunnel_proxy` |
 
 Establishes an outbound-only encrypted tunnel from the host to Cloudflare's network. No inbound firewall ports need to be opened for external-facing services. Configured via `CLOUDFLARED_TOKEN`.
 
@@ -90,7 +104,7 @@ Establishes an outbound-only encrypted tunnel from the host to Cloudflare's netw
 | Image | `nginx:alpine` |
 | Container | `infra-nginx` |
 | Ports | `80`, `443` |
-| Network | `shared_infra_net` |
+| Networks | `nginx_ingress` and dedicated upstream links |
 
 Acts as the central reverse proxy and TLS termination point for all services. Key configuration highlights:
 
@@ -112,10 +126,10 @@ Virtual host configs live in `infra/nginx/conf.d/`.
 |---|---|
 | Image | `postgres:18-alpine` |
 | Container | `infra-database` |
-| Network | `shared_infra_database` (isolated) |
+| Networks | Dedicated isolated PostgreSQL client links |
 | Volume | `database-data` |
 
-Shared relational database for all services that require persistence. Exposed **only** on the `shared_infra_database` network — not reachable from nginx or cloudflared.
+Shared relational database for all services that require persistence. Each authorized client has a dedicated isolated link; PostgreSQL is not reachable directly from nginx or cloudflared.
 
 Health check runs `pg_isready` every 10 seconds; dependent services wait for a healthy state before starting.
 
@@ -127,7 +141,7 @@ Health check runs `pg_isready` every 10 seconds; dependent services wait for a h
 |---|---|
 | Image | `dbeaver/cloudbeaver:26.2.2` |
 | Container | `infra-cloudbeaver` |
-| Networks | `shared_infra_net`, `shared_infra_database` |
+| Networks | `cloudbeaver_proxy`, `postgresql_cloudbeaver`, `mariadb_cloudbeaver` |
 | URL | `https://pgadmin.internal.bonnybonnybon.xyz` |
 
 Web-based PostgreSQL and MariaDB administration UI. Complete the administrator setup on first access. Both connection definitions use certificate and hostname verification with the database CA. Enter authorized database credentials in CloudBeaver; no database passwords are shipped in the definitions. PostgreSQL starts with the `postgres` database selected. The shared connection definitions are mounted from `infra/cloudbeaver/data-sources.json` and changes in CloudBeaver update that file. The container user must have write permission on it. Other workspace data persists in `cloudbeaver-data`.
@@ -140,7 +154,7 @@ Web-based PostgreSQL and MariaDB administration UI. Complete the administrator s
 |---|---|
 | Image | `flyway/flyway:10` |
 | Services | `postgresql_migration`, `mariadb_migration` |
-| Network | `shared_infra_database` |
+| Networks | Dedicated migration and bootstrap links per database |
 | SQL Paths | `./infra/migration/postgresql`, `./infra/migration/mariadb` |
 
 Run explicitly before deployment with `python3 infra/vault/database/migrate.py postgresql`
@@ -176,7 +190,7 @@ Requires `NET_ADMIN`, `SYS_TIME`, and `SYS_NICE` capabilities. DNS listening mod
 |---|---|
 | Image | `registry:2` |
 | Container | `infra-registry` |
-| Networks | `shared_infra_net`, `infra_services` |
+| Networks | `nginx_registry`, `registry_services` |
 | Internal Port | `5000` |
 | URL | `https://registry.bonnybonnybon.xyz/v2/` |
 
@@ -200,10 +214,10 @@ The nginx vhost splits traffic:
 |---|---|
 | Image | `joxit/docker-registry-ui:latest` |
 | Container | `infra-registry_ui` |
-| Networks | `shared_infra_net`, `infra_services` |
+| Networks | `nginx_registry_ui`, `registry_services` |
 | URL | `https://registry.bonnybonnybon.xyz` |
 
-Web UI for browsing and managing images in the private registry. Communicates with the registry backend via the `infra_services` internal network. Image deletion is enabled.
+Web UI for browsing and managing images in the private registry. Communicates with the registry backend via the `registry_services` internal network. Image deletion is enabled.
 
 ---
 

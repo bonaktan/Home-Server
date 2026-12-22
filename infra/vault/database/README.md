@@ -156,8 +156,10 @@ username and password templates must reference the same path. Connect to
 `itskolar_system` or `skybridge_airways` with `sslmode=verify-full` and the database
 CA. The generated certificates cover Docker names `postgresql` and `mariadb`;
 issue certificates for additional DNS names if deployments connect differently.
-Attach local clients to `vault_clients` and `shared_infra_database` as required;
-do not attach applications to Vault's `vault_database` management network.
+Attach each client to its dedicated database link, as defined in the infrastructure
+Compose file. External Vault clients use `vault_clients` for Agent access; keep
+the `vault_postgresql` and `vault_mariadb` links exclusive to Vault and the
+respective database engine.
 
 Credentials have a 1h initial TTL and 24h maximum TTL. Vault Agent renews leases
 and obtains replacements at maximum TTL, restarting the supervised process when

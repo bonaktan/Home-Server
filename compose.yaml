@@ -1,28 +1,306 @@
 networks:
-  shared_infra_net:
+  # Compact address plan in 172.16.240.0/24.
+  # Gatewayless internal bridges allow both /31 addresses to be used by containers.
+  # Docker Engine must support isolated gateway mode and /31 IPAM.
+  nginx_ingress:
     driver: bridge
-  infra_services:
+    ipam:
+      config:
+        - subnet: 172.16.240.0/30
+  pterodactyl_services:
     driver: bridge
-  shared_infra_database:
+    ipam:
+      config:
+        - subnet: 172.16.240.32/29
+  registry_services:
     driver: bridge
-  pterodactyl:
-    external: true
-    name: pterodactyl_nw
-  vault:
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.16.240.48/29
+  observability:
     driver: bridge
-  vault_observability:
-    driver: bridge
-  vault_proxy:
-    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.16.240.64/28
   database_observability:
     driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.16.240.88/29
+  vault_clients:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.16.240.96/29
+  cloudflared_egress:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.16.240.120/30
+  vault:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.16.240.124/30
+  vault_proxy:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.16.240.128/31
+  vault_observability:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.16.240.130/31
   nginx_observability:
     driver: bridge
-
-  vault_database:
     internal: true
-  vault_clients:
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.16.240.132/31
+  tunnel_proxy:
+    driver: bridge
     internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.16.240.134/31
+  cloudbeaver_proxy:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.16.240.136/31
+  vault_postgresql:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.16.240.138/31
+  vault_mariadb:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.16.240.140/31
+  vault_postgresql_exporter:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.16.240.142/31
+  vault_mariadb_exporter:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.16.240.144/31
+  vault_pterodactyl:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.16.240.146/31
+  postgresql_cloudbeaver:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.16.240.148/31
+  mariadb_cloudbeaver:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.16.240.150/31
+  postgresql_metrics:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.16.240.152/31
+  mariadb_metrics:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.16.240.154/31
+  mariadb_pterodactyl:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.16.240.156/31
+  nginx_pterodactyl:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.16.240.158/31
+  nginx_wings:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.16.240.160/31
+  nginx_registry:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.16.240.162/31
+  nginx_registry_ui:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.16.240.164/31
+  nginx_prometheus:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.16.240.166/31
+  nginx_grafana:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.16.240.168/31
+  postgresql_migration_link:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.16.240.170/31
+  postgresql_bootstrap_link:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.16.240.172/31
+  mariadb_migration_link:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.16.240.174/31
+  mariadb_bootstrap_link:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.16.240.176/31
+  # Attach the named external workload to this network from its own project.
+  nginx_modmail:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.16.240.178/31
+  nginx_pearl:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.16.240.180/31
+  nginx_itskolar:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.16.240.182/31
+  nginx_staffpanelicious:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.16.240.184/31
+  # Attach the named external workload to this network from its own project.
+  postgresql_itskolar_bot:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.16.240.186/31
+  postgresql_itskolar_modmail:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.16.240.188/31
 
 volumes:
   registry-data:
@@ -76,7 +354,17 @@ services:
       vault_clients:
         aliases:
           - vault.internal.bonnybonnybon.xyz
-      vault_database: {}
+      vault_postgresql: {}
+      vault_mariadb: {}
+      vault_postgresql_exporter:
+        aliases:
+          - vault.internal.bonnybonnybon.xyz
+      vault_mariadb_exporter:
+        aliases:
+          - vault.internal.bonnybonnybon.xyz
+      vault_pterodactyl:
+        aliases:
+          - vault.internal.bonnybonnybon.xyz
     healthcheck:
       test: ["CMD-SHELL", "VAULT_ADDR=https://127.0.0.1:8200 VAULT_CACERT=/vault/tls/fullchain.pem VAULT_TLS_SERVER_NAME=vault.internal.bonnybonnybon.xyz vault status"]
       interval: 10s
@@ -104,7 +392,9 @@ services:
     environment:
       - TUNNEL_TOKEN=${CLOUDFLARED_TOKEN}
     networks:
-      - shared_infra_net
+      cloudflared_egress: {}
+      tunnel_proxy:
+        ipv4_address: 172.16.240.135
     logging:
       driver: "json-file"
       options:
@@ -132,11 +422,23 @@ services:
       - ./infra/certs:/etc/letsencrypt/archive/internal.bonnybonnybon.xyz:ro
       - static-website-data:/var/www:ro
     networks:
-      shared_infra_net:
+      nginx_ingress:
         gw_priority: 1
-      pterodactyl: {}
       vault_proxy: {}
       nginx_observability: {}
+      tunnel_proxy:
+        ipv4_address: 172.16.240.134
+      cloudbeaver_proxy: {}
+      nginx_pterodactyl: {}
+      nginx_wings: {}
+      nginx_registry: {}
+      nginx_registry_ui: {}
+      nginx_prometheus: {}
+      nginx_grafana: {}
+      nginx_modmail: {}
+      nginx_pearl: {}
+      nginx_itskolar: {}
+      nginx_staffpanelicious: {}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     logging:
@@ -165,8 +467,13 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
     networks:
-      - shared_infra_database
-      - vault_database
+      - vault_postgresql
+      - postgresql_migration_link
+      - postgresql_bootstrap_link
+      - postgresql_cloudbeaver
+      - postgresql_metrics
+      - postgresql_itskolar_bot
+      - postgresql_itskolar_modmail
     volumes:
       - postgresql-data:/var/lib/postgresql
       - ./infra/vault/private/database-tls/postgresql:/tls-source:ro
@@ -212,8 +519,9 @@ services:
       - ./infra/cloudbeaver/data-sources.json:/opt/cloudbeaver/workspace/GlobalConfiguration/.dbeaver/data-sources.json:ro
       - ./infra/vault/private/database-tls/ca.pem:/etc/cloudbeaver/database-ca.pem:ro
     networks:
-      - shared_infra_net
-      - shared_infra_database
+      - cloudbeaver_proxy
+      - postgresql_cloudbeaver
+      - mariadb_cloudbeaver
     depends_on:
       postgresql:
         condition: service_healthy
@@ -249,7 +557,7 @@ services:
       postgresql:
         condition: service_healthy
     networks:
-      - shared_infra_database
+      - postgresql_migration_link
     deploy:
       resources:
         limits:
@@ -264,6 +572,8 @@ services:
 
   postgresql_bootstrap_migration:
     <<: *postgresql_migration
+    networks:
+      - postgresql_bootstrap_link
     container_name: infra-postgresql_bootstrap_migration
     profiles: [bootstrap]
     environment:
@@ -279,9 +589,9 @@ services:
     expose:
       - "9187"
     networks:
-      - shared_infra_database
+      - postgresql_metrics
       - database_observability
-      - vault_clients
+      - vault_postgresql_exporter
     depends_on:
       postgresql:
         condition: service_healthy
@@ -324,8 +634,12 @@ services:
       MYSQL_PASSWORD: ${MARIADB_PASSWORD}
       MYSQL_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
     networks:
-      - shared_infra_database
-      - vault_database
+      - vault_mariadb
+      - mariadb_migration_link
+      - mariadb_bootstrap_link
+      - mariadb_cloudbeaver
+      - mariadb_metrics
+      - mariadb_pterodactyl
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 10s
@@ -367,7 +681,7 @@ services:
       FLYWAY_MIXED: "true"
       FLYWAY_CLEAN_DISABLED: "true"
     networks:
-      - shared_infra_database
+      - mariadb_migration_link
     depends_on:
       mariadb:
         condition: service_healthy
@@ -385,6 +699,8 @@ services:
 
   mariadb_bootstrap_migration:
     <<: *mariadb_migration
+    networks:
+      - mariadb_bootstrap_link
     container_name: infra-mariadb_bootstrap_migration
     profiles: [bootstrap]
     environment:
@@ -399,9 +715,9 @@ services:
     expose:
       - "9104"
     networks:
-      - shared_infra_database
+      - mariadb_metrics
       - database_observability
-      - vault_clients
+      - vault_mariadb_exporter
     depends_on:
       mariadb:
         condition: service_healthy
@@ -435,13 +751,6 @@ services:
   pihole:
     container_name: infra-pihole
     image: pihole/pihole:latest
-    # ports:
-    #   - "53:53/tcp"
-    #   - "53:53/udp"
-    #   - "67:67/udp"
-    #   - "123:123/udp"
-    # expose:
-    #   - "80"
     environment:
       TZ: 'Asia/Manila'
       FTLCONF_webserver_api_password: 'putanginanyo@As1'
@@ -480,7 +789,7 @@ services:
       - 6379
     restart: always
     networks:
-      - infra_services
+      - pterodactyl_services
     volumes:
       - panel-cache-data:/data:rw
     healthcheck:
@@ -507,10 +816,10 @@ services:
     expose:
       - 80
     networks:
-      - infra_services
-      - shared_infra_net
-      - shared_infra_database
-      - vault_clients
+      - pterodactyl_services
+      - nginx_pterodactyl
+      - mariadb_pterodactyl
+      - vault_pterodactyl
     volumes:
       - ./infra/pterodactyl/var/:/app/var:rw
       - ./infra/pterodactyl/etc:/etc/pterodactyl:rw
@@ -566,8 +875,8 @@ services:
     container_name: infra-pterodactyl-wings
     restart: always
     networks:
-      - shared_infra_net
-      - infra_services
+      - pterodactyl_services
+      - nginx_wings
     expose:
       - 8080
       - 2022
@@ -624,8 +933,8 @@ services:
       - ./infra/registry/auth:/auth:ro
       - ./infra/registry/config.yml:/etc/docker/registry/config.yml:ro
     networks:
-      - infra_services
-      - shared_infra_net
+      - registry_services
+      - nginx_registry
     logging:
       driver: "json-file"
       options:
@@ -651,8 +960,8 @@ services:
     depends_on:
       - registry
     networks:
-      - infra_services
-      - shared_infra_net
+      - registry_services
+      - nginx_registry_ui
     logging:
       driver: "json-file"
       options:
@@ -673,7 +982,7 @@ services:
     command: ["--nginx.scrape-uri=http://nginx:8081/stub_status"]
     networks:
       - nginx_observability
-      - infra_services
+      - observability
     deploy:
       resources:
         limits: {cpus: "0.25", memory: 64M}
@@ -696,8 +1005,8 @@ services:
     expose:
       - "9090"
     networks:
-      - shared_infra_net
-      - infra_services
+      - observability
+      - nginx_prometheus
       - vault_observability
       - database_observability
     extra_hosts:
@@ -755,7 +1064,7 @@ services:
       - /var/lib/docker/:/var/lib/docker:ro
       - /dev/disk/:/dev/disk:ro
     networks:
-      - infra_services
+      - observability
     logging:
       driver: "json-file"
       options:
@@ -781,7 +1090,7 @@ services:
       - ./infra/loki/loki-config.yml:/etc/loki/local-config.yaml
     command: -config.file=/etc/loki/local-config.yaml
     networks:
-      - infra_services
+      - observability
     logging:
       driver: "json-file"
       options:
@@ -805,7 +1114,7 @@ services:
       - /var/lib/docker/containers:/var/lib/docker/containers:ro
     command: -config.file=/etc/promtail/config.yml
     networks:
-      - infra_services
+      - observability
     depends_on:
       - loki
     logging:
@@ -843,8 +1152,8 @@ services:
       - ./infra/grafana/provisioning:/etc/grafana/provisioning
       - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
     networks:
-      - infra_services
-      - shared_infra_net
+      - observability
+      - nginx_grafana
     depends_on:
       - prometheus
       - loki

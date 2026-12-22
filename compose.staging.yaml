@@ -1,7 +1,34 @@
+networks:
+  nginx_pihole:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: 172.16.240.190/31
+  pihole_host_access:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.16.240.192/30
+  postgresql_host_access:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.16.240.196/30
+  mariadb_host_access:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.16.240.200/30
+
 services:
   cloudflared:
     profiles: [tunnel]
   nginx:
+    networks:
+      nginx_pihole: {}
     depends_on:
       cloudflared:
         condition: service_started
@@ -17,13 +44,20 @@ services:
     network_mode: !reset null
     cap_add: !reset []
     networks:
-      - shared_infra_net
+      - nginx_pihole
+      - pihole_host_access
     ports:
       - 127.0.0.1:8082:8080
   postgresql:
+    networks:
+      postgresql_host_access:
+        gw_priority: 1
     ports:
       - 127.0.0.1:5432:5432
   mariadb:
+    networks:
+      mariadb_host_access:
+        gw_priority: 1
     ports:
       - 127.0.0.1:3306:3306
   panel-cache:
@@ -36,7 +70,7 @@ services:
       - ./infra/certs/fullchain.pem:/usr/local/share/ca-certificates/staging.crt:ro
   pterodactyl-wings:
     networks:
-      infra_services:
+      pterodactyl_services:
         aliases:
           - homeservernode.bonnybonnybon.xyz
     ports:
