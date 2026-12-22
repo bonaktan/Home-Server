@@ -1,0 +1,37 @@
+# Managed independently of Docker's firewall tables. Reapplying replaces only
+# this table and leaves other host firewall rules intact.
+add table inet home_server_policy
+flush table inet home_server_policy
+
+table inet home_server_policy {
+    chain input {
+        type filter hook input priority -5; policy accept;
+
+        ct state established,related accept
+
+        # Only the dedicated proxy/scraper bridge may reach the host listener.
+        ip daddr 172.16.240.1 tcp dport 8080 iifname "hs-nginx-in" ip saddr 172.16.240.2 accept
+        tcp dport 8080 drop
+        ip daddr 172.16.240.205 tcp dport 9100 iifname "hs-prom-host" ip saddr 172.16.240.206 accept
+        tcp dport 9100 drop
+
+        # Keep tenant IPv6 neighbor discovery functional, but prohibit new
+        # connections from the shared workload network to host services.
+        iifname "pterodactyl0" icmpv6 type { nd-neighbor-solicit, nd-neighbor-advert, nd-router-solicit } accept
+        iifname "pterodactyl0" drop
+    }
+
+    chain forward {
+        type filter hook forward priority -5; policy accept;
+
+        ct state established,related accept
+
+        # Nginx needs ingress and host Pi-hole access, but no routed egress.
+        iifname "hs-nginx-in" drop
+
+        # SaaS tenants retain public internet access; infrastructure access
+        # uses their individual isolated links, not this shared bridge.
+        iifname "pterodactyl0" ip daddr { 10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16 } drop
+        iifname "pterodactyl0" ip6 daddr { fc00::/7, fe80::/10 } drop
+    }
+}

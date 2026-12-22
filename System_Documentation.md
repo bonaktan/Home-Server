@@ -63,10 +63,10 @@ The infrastructure Compose project allocates compact bridges within `172.16.240.
 | `tunnel_proxy` | Cloudflare tunnel origin | cloudflared, nginx |
 | `pterodactyl_services` | Panel, Wings and cache | pterodactyl, pterodactyl-wings, panel-cache |
 | `registry_services` | Registry group | registry, registry-ui |
-| `observability` | Monitoring group | Prometheus, Grafana, Loki, Promtail, cAdvisor, nginx exporter |
+| `observability` | Isolated monitoring group | Prometheus, Grafana, Loki, Promtail, cAdvisor, nginx exporter |
 | `database_observability` | Database metrics | PostgreSQL exporter, MariaDB exporter, Prometheus |
 
-Vault has dedicated links to each database, each infrastructure Agent, Nginx and Prometheus. External Vault clients currently use `vault_clients`. Pi-hole runs in host network mode for LAN DNS, and Nginx reaches its UI through the host. Staging uses a dedicated `nginx_pihole` link instead. The Wings-managed game network remains independent of Nginx.
+Vault has dedicated links to each database, each infrastructure Agent, Nginx and Prometheus. CS-Bot has the dedicated `vault_cs_bot` /31 link. Pi-hole runs in host network mode for LAN DNS, and Nginx reaches its UI through the host. Staging uses a dedicated `nginx_pihole` link instead. The Wings-managed Discord bot SaaS network is a /28 with inter-container communication disabled. Approved bots receive dedicated infrastructure links via the host reconciler.
 
 The old shared proxy and database networks must be retired after external projects have moved to the dedicated links below. For the production Compose project name `home-server`, reference each network as an external network using its full name.
 
@@ -74,12 +74,13 @@ The old shared proxy and database networks must be retired after external projec
 |---|---|
 | Modmail HTTP upstream | `home-server_nginx_modmail` |
 | Pearl backend | `home-server_nginx_pearl` |
-| ITskolar Nginx | `home-server_nginx_itskolar` |
-| Staffpanelicious game container | `home-server_nginx_staffpanelicious` |
+| ITskolar Nginx (direct Cloudflared origin) | `home-server_tunnel_itskolar` |
+| Staffpanelicious SaaS container | `home-server_nginx_staffpanelicious` |
 | ITskolar Discord bot | `home-server_postgresql_itskolar_bot` |
 | ITskolar Modmail database client | `home-server_postgresql_itskolar_modmail` |
+| CS-Bot Vault client | `home-server_vault_cs_bot` |
 
-For example, declare `home-server_nginx_pearl` in the Pearl Compose project with `external: true` and attach only its backend. Preserve its DNS alias `pearl-backend` so the existing Nginx upstream resolves. Apply the equivalent attachment to each external workload, including the required upstream alias. Staffpanelicious must obtain its dedicated attachment whenever Wings recreates its container. A workload that needs a new database connection gets a separate `/31` bridge with that database as its other endpoint.
+For example, declare `home-server_nginx_pearl` in the Pearl Compose project with `external: true` and attach only its backend. Preserve its DNS alias `pearl-backend` so the existing Nginx upstream resolves. Apply the equivalent attachment to each external workload, including the required upstream alias. The host reconciliation timer restores Staffpanelicious’s dedicated attachment whenever Wings recreates its container. See the [network migration and policy runbook](infra/network/README.md). A workload that needs a new database connection gets a separate `/31` bridge with that database as its other endpoint.
 
 ---
 
@@ -178,7 +179,7 @@ by the `migrations` profile. Fresh V1/V2 provisioning requires the separate
 | Timezone | `Asia/Manila` |
 | URL | `https://pihole.internal.bonnybonnybon.xyz` |
 
-LAN-level DNS resolver and ad blocker. Uses host networking to bind directly to the host's port 53 (TCP/UDP). The web UI is proxied through nginx at port 8080 on `host.docker.internal`.
+LAN-level DNS resolver and ad blocker. Uses host networking to bind directly to the host's port 53 (TCP/UDP). The production web UI binds to the dedicated Nginx bridge gateway at `172.16.240.1:8080`; the host policy allows only Nginx to reach it.
 
 Requires `NET_ADMIN`, `SYS_TIME`, and `SYS_NICE` capabilities. DNS listening mode is set to `ALL` interfaces.
 
@@ -347,7 +348,7 @@ remain in the ignored `infra/vault/private` directory.
 
 ## HashiCorp Vault
 
-Vault is part of the main infrastructure Compose project but is deliberately isolated from its other services. It has its own bridge network and `vault-data` volume. Its UI/API is available only to `192.168.1.0/24` through `https://vault.internal.bonnybonnybon.xyz`; Nginx and Prometheus both verify Vault's TLS certificate. Its telemetry endpoint is reachable only by Prometheus over the dedicated `vault_observability` network.
+Vault is part of the main infrastructure Compose project but is deliberately isolated from its other services. It uses dedicated isolated links and a `vault-data` volume. Its UI/API is available only to `192.168.1.0/24` through `https://vault.internal.bonnybonnybon.xyz`; Nginx and Prometheus both verify Vault's TLS certificate. Its telemetry endpoint is reachable only by Prometheus over the dedicated `vault_observability` network.
 
 Start it independently:
 

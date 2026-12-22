@@ -1,0 +1,8 @@
+[Unit]
+Description=Reconcile dedicated infrastructure links for Wings SaaS workloads
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /usr/local/libexec/home-server/reconcile-wings-links.sh /etc/home-server/wings-links.tsv

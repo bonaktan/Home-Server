@@ -1,0 +1,4 @@
+networks:
+  vault:
+    external: true
+    name: home-server_vault_cs_bot

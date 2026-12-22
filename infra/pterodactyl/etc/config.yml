@@ -70,11 +70,11 @@ docker:
     driver: bridge
     network_mode: pterodactyl_nw
     is_internal: false
-    enable_icc: true
+    enable_icc: false
     network_mtu: 1500
     interfaces:
       v4:
-        subnet: 172.30.0.0/16
+        subnet: 172.30.0.0/28
         gateway: 172.30.0.1
       v6:
         subnet: fdba:17c8:6c94::/64

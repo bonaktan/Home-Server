@@ -4,11 +4,17 @@ networks:
   # Docker Engine must support isolated gateway mode and /31 IPAM.
   nginx_ingress:
     driver: bridge
+    driver_opts:
+      com.docker.network.bridge.name: hs-nginx-in
     ipam:
       config:
         - subnet: 172.16.240.0/30
+          gateway: 172.16.240.1
   pterodactyl_services:
     driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
     ipam:
       config:
         - subnet: 172.16.240.32/29
@@ -22,6 +28,9 @@ networks:
         - subnet: 172.16.240.48/29
   observability:
     driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
     ipam:
       config:
         - subnet: 172.16.240.64/28
@@ -33,24 +42,19 @@ networks:
     ipam:
       config:
         - subnet: 172.16.240.88/29
-  vault_clients:
+  vault_cs_bot:
     driver: bridge
     internal: true
     driver_opts:
       com.docker.network.bridge.gateway_mode_ipv4: isolated
     ipam:
       config:
-        - subnet: 172.16.240.96/29
+        - subnet: 172.16.240.96/31
   cloudflared_egress:
     driver: bridge
     ipam:
       config:
         - subnet: 172.16.240.120/30
-  vault:
-    driver: bridge
-    ipam:
-      config:
-        - subnet: 172.16.240.124/30
   vault_proxy:
     driver: bridge
     internal: true
@@ -268,7 +272,7 @@ networks:
     ipam:
       config:
         - subnet: 172.16.240.180/31
-  nginx_itskolar:
+  tunnel_itskolar:
     driver: bridge
     internal: true
     driver_opts:
@@ -301,6 +305,30 @@ networks:
     ipam:
       config:
         - subnet: 172.16.240.188/31
+  pterodactyl_egress:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.16.240.4/30
+  wings_egress:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.16.240.8/30
+  grafana_egress:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.16.240.12/30
+  prometheus_host:
+    driver: bridge
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.name: hs-prom-host
+    ipam:
+      config:
+        - subnet: 172.16.240.204/30
+          gateway: 172.16.240.205
 
 volumes:
   registry-data:
@@ -344,14 +372,13 @@ services:
       - ./infra/vault/vault-tls-entrypoint.sh:/usr/local/bin/vault-tls-entrypoint.sh:ro
       - ./infra/vault/private/database-tls/ca.pem:/vault/database-ca.pem:ro
     networks:
-      vault: {}
       vault_observability:
         aliases:
           - vault.internal.bonnybonnybon.xyz
       vault_proxy:
         aliases:
           - vault.internal.bonnybonnybon.xyz
-      vault_clients:
+      vault_cs_bot:
         aliases:
           - vault.internal.bonnybonnybon.xyz
       vault_postgresql: {}
@@ -395,6 +422,7 @@ services:
       cloudflared_egress: {}
       tunnel_proxy:
         ipv4_address: 172.16.240.135
+      tunnel_itskolar: {}
     logging:
       driver: "json-file"
       options:
@@ -423,6 +451,7 @@ services:
       - static-website-data:/var/www:ro
     networks:
       nginx_ingress:
+        ipv4_address: 172.16.240.2
         gw_priority: 1
       vault_proxy: {}
       nginx_observability: {}
@@ -437,7 +466,6 @@ services:
       nginx_grafana: {}
       nginx_modmail: {}
       nginx_pearl: {}
-      nginx_itskolar: {}
       nginx_staffpanelicious: {}
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -817,6 +845,7 @@ services:
       - 80
     networks:
       - pterodactyl_services
+      - pterodactyl_egress
       - nginx_pterodactyl
       - mariadb_pterodactyl
       - vault_pterodactyl
@@ -876,6 +905,7 @@ services:
     restart: always
     networks:
       - pterodactyl_services
+      - wings_egress
       - nginx_wings
     expose:
       - 8080
@@ -1005,12 +1035,14 @@ services:
     expose:
       - "9090"
     networks:
-      - observability
-      - nginx_prometheus
-      - vault_observability
-      - database_observability
+      observability: {}
+      nginx_prometheus: {}
+      vault_observability: {}
+      database_observability: {}
+      prometheus_host:
+        ipv4_address: 172.16.240.206
     extra_hosts:
-      - "host.docker.internal:host-gateway"
+      - "node-exporter:172.16.240.205"
     logging:
       driver: "json-file"
       options:
@@ -1030,6 +1062,7 @@ services:
       - '--path.rootfs=/host'
       - '--path.sysfs=/host/sys'
       - '--collector.powersupplyclass'
+      - '--web.listen-address=172.16.240.205:9100'
     network_mode: host
     pid: host
     restart: always
@@ -1153,6 +1186,7 @@ services:
       - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
     networks:
       - observability
+      - grafana_egress
       - nginx_grafana
     depends_on:
       - prometheus

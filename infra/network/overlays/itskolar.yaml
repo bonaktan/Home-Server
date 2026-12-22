@@ -1,0 +1,15 @@
+# Append after the existing ITskolar production Compose files.
+networks:
+  network:
+    external: true
+    name: home-server_tunnel_itskolar
+  database:
+    external: true
+    name: home-server_postgresql_itskolar_bot
+
+services:
+  nginx:
+    networks:
+      network:
+        aliases:
+          - itskolarsystem

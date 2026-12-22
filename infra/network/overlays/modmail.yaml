@@ -1,0 +1,18 @@
+networks:
+  network:
+    external: true
+    name: home-server_nginx_modmail
+  egress:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.16.240.216/30
+
+services:
+  modmail:
+    networks:
+      network:
+        aliases:
+          - modmail
+      egress:
+        gw_priority: 1

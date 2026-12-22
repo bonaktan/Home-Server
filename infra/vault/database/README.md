@@ -157,7 +157,7 @@ username and password templates must reference the same path. Connect to
 CA. The generated certificates cover Docker names `postgresql` and `mariadb`;
 issue certificates for additional DNS names if deployments connect differently.
 Attach each client to its dedicated database link, as defined in the infrastructure
-Compose file. External Vault clients use `vault_clients` for Agent access; keep
+Compose file. External Vault clients each use a dedicated link (CS-Bot uses `vault_cs_bot`). Keep
 the `vault_postgresql` and `vault_mariadb` links exclusive to Vault and the
 respective database engine.
 

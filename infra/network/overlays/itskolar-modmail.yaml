@@ -1,0 +1,11 @@
+# Append only if the ITskolar project also defines its own Modmail service.
+networks:
+  modmail_database:
+    external: true
+    name: home-server_postgresql_itskolar_modmail
+
+services:
+  modmail:
+    networks: !override
+      - frontend
+      - modmail_database

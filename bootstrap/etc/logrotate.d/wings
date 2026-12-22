@@ -1,0 +1,8 @@
+/var/log/pterodactyl/wings.log {
+    size 10M
+    rotate 4
+    compress
+    missingok
+    notifempty
+    copytruncate
+}

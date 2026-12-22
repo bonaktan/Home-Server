@@ -1,0 +1,7 @@
+#!/bin/sh
+LOGFILE=/var/log/apt-listchanges-since-login.log
+if [ -s "$LOGFILE" ]; then
+    echo "=== Package changes since last login ==="
+    cat "$LOGFILE"
+    : > "$LOGFILE"
+fi

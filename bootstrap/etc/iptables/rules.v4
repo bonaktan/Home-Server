@@ -1,0 +1,53 @@
+*filter
+:INPUT DROP [0:0]
+:FORWARD DROP [0:0]
+:OUTPUT ACCEPT [0:0]
+:DOCKER-USER - [0:0]
+
+# Loopback and connection tracking
+-A INPUT -i lo -j ACCEPT
+-A INPUT ! -i lo -s 127.0.0.0/8 -j DROP
+-A INPUT -m conntrack --ctstate INVALID -j DROP
+-A INPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+
+# ICMP and Tailscale
+-A INPUT -p icmp --icmp-type echo-request -m limit --limit 1/sec --limit-burst 5 -j ACCEPT
+-A INPUT -i tailscale0 -j ACCEPT
+-A INPUT -p udp --dport 41641 -j ACCEPT
+
+# LAN management and published services
+-A INPUT -i wlp1s0 -p tcp --dport 5022 -m iprange --src-range 192.168.1.2-192.168.1.20 -j ACCEPT
+-A INPUT -i wlp1s0 -s 192.168.1.0/24 -p tcp -m multiport --dports 80,443 -j ACCEPT
+-A INPUT -i wlp1s0 -s 192.168.1.0/24 -p udp -m multiport --dports 53,123 -j ACCEPT
+-A INPUT -i wlp1s0 -s 192.168.1.0/24 -p tcp --dport 53 -j ACCEPT
+-A INPUT -i wlp1s0 -p udp --sport 68 --dport 67 -j ACCEPT
+-A INPUT -i wlp1s0 -p udp --sport 67 --dport 68 -j ACCEPT
+
+# Host DNS for Docker networks
+-A INPUT -i br-+ -p udp --dport 53 -j ACCEPT
+-A INPUT -i br-+ -p tcp --dport 53 -j ACCEPT
+-A INPUT -i docker0 -p udp --dport 53 -j ACCEPT
+-A INPUT -i docker0 -p tcp --dport 53 -j ACCEPT
+-A INPUT -i pterodactyl0 -p udp --dport 53 -j ACCEPT
+-A INPUT -i pterodactyl0 -p tcp --dport 53 -j ACCEPT
+
+# Dedicated bridges in the revised Compose topology.
+-A INPUT -i hs-nginx-in -s 172.16.240.2 -d 172.16.240.1 -p tcp --dport 8080 -j ACCEPT
+-A INPUT -i hs-prom-host -s 172.16.240.206 -d 172.16.240.205 -p tcp --dport 9100 -j ACCEPT
+
+# Preserve documented access for the currently deployed topology until cutover.
+# The separate home_server_policy table blocks these paths after migration.
+-A INPUT -i br-+ -p tcp --dport 8080 -j ACCEPT
+-A INPUT -i br-+ -p tcp --dport 9100 -j ACCEPT
+
+-A INPUT -m limit --limit 20/min --limit-burst 5 -j LOG --log-prefix "iptables-drop: "
+-A INPUT -j DROP
+
+# Docker recreates the dynamic forwarding and NAT chains at startup.
+-A FORWARD -j DOCKER-USER
+-A DOCKER-USER -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
+-A DOCKER-USER -i wlp1s0 -s 192.168.1.0/24 -p tcp -m conntrack --ctstate DNAT --ctorigdstport 80 -j RETURN
+-A DOCKER-USER -i wlp1s0 -s 192.168.1.0/24 -p tcp -m conntrack --ctstate DNAT --ctorigdstport 443 -j RETURN
+-A DOCKER-USER -i wlp1s0 -m conntrack --ctstate DNAT -j DROP
+-A DOCKER-USER -j RETURN
+COMMIT

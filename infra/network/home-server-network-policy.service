@@ -1,0 +1,12 @@
+[Unit]
+Description=Home Server container and host service network policy
+After=local-fs.target
+Before=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/nft -f /etc/home-server/host-policy.nft
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

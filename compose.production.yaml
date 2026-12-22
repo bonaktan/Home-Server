@@ -1,4 +1,7 @@
 services:
+  pihole:
+    environment:
+      FTLCONF_webserver_port: "172.16.240.1:8080"
   nginx:
     volumes:
       - /etc/letsencrypt/live/${ROOT_DOMAIN}:/etc/letsencrypt/live/bonnybonnybon.xyz:ro

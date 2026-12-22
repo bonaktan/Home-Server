@@ -1,4 +1,14 @@
 networks:
+  prometheus_stage_ingress:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.16.240.208/30
+  cache_stage_ingress:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.16.240.212/30
   nginx_pihole:
     driver: bridge
     internal: true
@@ -61,6 +71,8 @@ services:
     ports:
       - 127.0.0.1:3306:3306
   panel-cache:
+    networks:
+      - cache_stage_ingress
     ports:
       - 127.0.0.1:6379:6379
   pterodactyl:
@@ -83,5 +95,8 @@ services:
     ports:
       - 127.0.0.1:3000:3000
   prometheus:
+    networks:
+      prometheus_stage_ingress:
+        gw_priority: 1
     ports:
       - 127.0.0.1:9090:9090

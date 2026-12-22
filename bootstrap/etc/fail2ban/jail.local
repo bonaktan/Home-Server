@@ -1,0 +1,15 @@
+[DEFAULT]
+bantime = 1h
+findtime = 10m
+maxretry = 3
+bantime.increment = true
+bantime.multipliers = 1 2 4 8 16 32 64
+bantime.maxtime = 1w
+ignoreip = 127.0.0.1/8 ::1 192.168.1.2 192.168.1.11
+backend = systemd
+banaction = nftables-multiport
+
+[sshd]
+enabled = true
+port = 5022
+maxretry = 3

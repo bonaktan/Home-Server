@@ -1,0 +1,2 @@
+# Production certificate renewal. Configure the Cloudflare credentials and lineages separately.
+0 3,15 * * * root /usr/local/bin/certbot renew --quiet

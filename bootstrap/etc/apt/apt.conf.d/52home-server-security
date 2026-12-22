@@ -1,0 +1,6 @@
+// Keep Debian stable and security updates enabled without adding third-party origins.
+#clear Unattended-Upgrade::Origins-Pattern;
+Unattended-Upgrade::Origins-Pattern {
+    "origin=Debian,codename=trixie,label=Debian";
+    "origin=Debian,codename=trixie-security,label=Debian-Security";
+};

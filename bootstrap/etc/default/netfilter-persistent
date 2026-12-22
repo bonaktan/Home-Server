@@ -1,0 +1,8 @@
+FLUSH_ON_STOP=0
+IPTABLES_EXPLICIT_FLUSH=no
+IP6TABLES_EXPLICIT_FLUSH=no
+IPTABLES_TEST_RULESET=yes
+IP6TABLES_TEST_RULESET=yes
+# Keep persisted files static; Docker and Tailscale rebuild their runtime chains.
+IPTABLES_SKIP_SAVE=yes
+IP6TABLES_SKIP_SAVE=yes

@@ -1,0 +1,10 @@
+source /etc/network/interfaces.d/*
+
+auto lo
+iface lo inet loopback
+
+allow-hotplug enx00e04c360bc4
+iface enx00e04c360bc4 inet static
+    address 192.168.1.4
+    netmask 255.255.255.0
+    gateway 192.168.1.1

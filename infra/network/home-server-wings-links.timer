@@ -1,0 +1,10 @@
+[Unit]
+Description=Restore Wings SaaS infrastructure links after container recreation
+
+[Timer]
+OnBootSec=10s
+OnUnitInactiveSec=10s
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,11 @@
+networks:
+  network:
+    external: true
+    name: home-server_nginx_pearl
+
+services:
+  backend:
+    networks:
+      network:
+        aliases:
+          - pearl-backend
